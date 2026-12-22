@@ -236,13 +236,14 @@ export default function ActiveWorkout({ workoutId, sessionId, onFinish }: Active
           .map(s => ({
             weight: parseFloat(s.weight) || 0,
             reps: parseInt(s.reps) || 0
-            // wasReplaced отсюда убрано
           }))
       }));
 
-    // ... остальной код saveSession без изменений ...
+    const totalVolume = completedExercises.reduce(
+      (acc, ex) => acc + ex.sets.reduce((s, set) => s + set.weight * set.reps, 0),
+      0
+    );
 
-    const totalVolume = completedExercises.reduce((acc, ex) => acc + ex.sets.reduce((s, set) => s + set.weight * set.reps, 0), 0);
     const sessionData: any = {
       date: new Date().toISOString().split('T')[0],
       programId: workout.programId || 0,
@@ -279,8 +280,12 @@ export default function ActiveWorkout({ workoutId, sessionId, onFinish }: Active
       }
     }
 
-    if (records.length > 0) { setNewRecords(records); setShowRecordModal(true); } 
-    else { onFinish(); }
+    if (records.length > 0) { 
+      setNewRecords(records); 
+      setShowRecordModal(true); 
+    } else { 
+      onFinish(); 
+    }
   };
 
   const finishWorkout = async () => {
