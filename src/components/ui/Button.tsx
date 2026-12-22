@@ -19,9 +19,9 @@ const variantStyles: Record<ButtonVariant, React.CSSProperties> = {
     border: 'none'
   },
   secondary: {
-    background: '#000000',              // ← Черный фон
-    color: 'var(--color-green)',        // ← Зеленый текст
-    border: '1px solid var(--color-green)'  // ← Зеленая обводка
+    background: '#000000',
+    color: 'var(--color-green)',
+    border: '1px solid var(--color-green)'
   },
   danger: {
     background: 'var(--color-red)',
@@ -78,7 +78,7 @@ export default function Button({
         transition: 'all var(--transition-fast)',
         ...style
       }}
-      {...props}
+      {...(props as any)}
     >
       {children}
     </motion.button>

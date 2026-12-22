@@ -18,24 +18,13 @@ export default function HelloHeader({ userName = 'Роман' }: HelloHeaderProp
 
   return (
     <div style={{ 
-      display: 'flex',          // Выстраиваем лого и текст в ряд
-      alignItems: 'center',     // Выравниваем по центру по вертикали
-      gap: 'var(--spacing-md)', // Отступ между логотипом и текстом
+      display: 'flex', 
+      alignItems: 'center', 
+      gap: '20px', // 🔥 Отступ 20px между текстом и логотипом
       marginBottom: 'var(--spacing-xl)' 
     }}>
-      
-      {/* 👇 ВОТ СЮДА МЫ ВСТАВЛЯЕМ ССЫЛКУ НА ТВОЙ ФАЙЛ 👇 */}
-      <img 
-        src="/logo.svg" 
-        alt="Логотип приложения" 
-        style={{ 
-          width: '48px', 
-          height: '48px',
-          flexShrink: 0 // Запрещаем логотипу сжиматься
-        }} 
-      />
-
-      <div>
+      {/* Текст слева */}
+      <div style={{ flex: 1 }}>
         <p style={{
           fontFamily: 'var(--font-primary)',
           fontWeight: 400,
@@ -57,6 +46,18 @@ export default function HelloHeader({ userName = 'Роман' }: HelloHeaderProp
           {userName}!
         </h1>
       </div>
+      
+      {/* 🔥 Логотип справа, большой и адаптивный */}
+      <img
+        src="/logo.svg"
+        alt="Логотип приложения"
+        style={{
+          width: '120px', // 🔥 Увеличенный размер
+          height: '120px',
+          flexShrink: 0,
+          objectFit: 'contain'
+        }}
+      />
     </div>
   );
 }
