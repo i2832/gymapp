@@ -34,10 +34,7 @@ function App() {
   useEffect(() => {
     const init = async () => {
       await db.open();
-      if (window.__fitnessAppInitialized) {
-        setIsReady(true);
-        return;
-      }
+      if (window.__fitnessAppInitialized) { setIsReady(true); return; }
       window.__fitnessAppInitialized = true;
       const existing = await exerciseService.getAll();
       for (const ex of initialExercises) {
@@ -98,14 +95,9 @@ function App() {
   };
 
   const handleQuickStart = async () => {
-    if (activeWorkout?.id) {
-      handleStartWorkout(activeWorkout.id);
-      return;
-    }
+    if (activeWorkout?.id) { handleStartWorkout(activeWorkout.id); return; }
     const allWorkouts = await workoutTemplateService.getAll();
-    if (allWorkouts.length > 0) {
-      handleStartWorkout(allWorkouts[0].id!);
-    }
+    if (allWorkouts.length > 0) handleStartWorkout(allWorkouts[0].id!);
   };
 
   if (!isReady) {
@@ -173,42 +165,18 @@ function App() {
       <div style={{ padding: 'var(--spacing-lg)' }}>
         {screen === 'programs' && (
           <>
-            <ProgramSwitcher
-              programs={programs}
-              activeProgramId={activeProgramId}
-              onSelect={(id) => setActiveProgramId(id)}
-            />
-            <HeroCards
-              activeWorkout={activeWorkout}
-              nextWorkout={nextWorkout}
-              onStartWorkout={handleStartWorkout}
-            />
+            <ProgramSwitcher programs={programs} activeProgramId={activeProgramId} onSelect={(id) => setActiveProgramId(id)} />
+            <HeroCards activeWorkout={activeWorkout} nextWorkout={nextWorkout} onStartWorkout={handleStartWorkout} />
             <RecentWorkouts onContinue={handleContinueWorkout} />
-            <ProgramList
-              onStartWorkout={handleStartWorkout}
-              onCreateWorkout={handleCreateWorkout}
-              onEditWorkout={handleEditWorkout}
-              activeProgramId={activeProgramId}
-            />
+            <ProgramList onStartWorkout={handleStartWorkout} onCreateWorkout={handleCreateWorkout} onEditWorkout={handleEditWorkout} activeProgramId={activeProgramId} />
           </>
         )}
         {screen === 'builder' && (
-          <WorkoutBuilder
-            defaultProgramId={builderProgramId}
-            editWorkoutId={editingWorkoutId}
-            onComplete={() => setScreen('programs')}
-          />
+          <WorkoutBuilder defaultProgramId={builderProgramId} editWorkoutId={editingWorkoutId} onComplete={() => setScreen('programs')} />
         )}
         {screen === 'csv' && (
           <div style={{ padding: 'var(--spacing-lg)' }}>
-            <h2 style={{
-              fontFamily: 'var(--font-primary)',
-              fontWeight: 800,
-              fontSize: '1.5em',
-              color: 'var(--text-primary)',
-              margin: '0 0 var(--spacing-lg) 0',
-              textTransform: 'uppercase'
-            }}>
+            <h2 style={{ fontFamily: 'var(--font-primary)', fontWeight: 800, fontSize: '1.5em', color: 'var(--text-primary)', margin: '0 0 var(--spacing-lg) 0', textTransform: 'uppercase' }}>
               Управление данными
             </h2>
             <DataManager />
@@ -233,23 +201,11 @@ function App() {
 
       {!hideNav && (
         <div style={{
-          position: 'fixed',
-          bottom: 0,
-          left: '50%',
-          transform: 'translateX(-50%)',
-          width: '100%',
-          maxWidth: '600px',
-          background: 'var(--bg-primary)',
-          borderTop: '1px solid var(--border-muted)',
-          padding: 'var(--spacing-xs) 0',
-          zIndex: 100
+          position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)',
+          width: '100%', maxWidth: '600px', background: 'var(--bg-primary)',
+          borderTop: '1px solid var(--border-muted)', padding: 'var(--spacing-xs) 0', zIndex: 100
         }}>
-          <div style={{
-            display: 'flex',
-            alignItems: 'flex-end',
-            justifyContent: 'space-around',
-            gap: '2px'
-          }}>
+          <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-around', gap: '2px' }}>
             {navItems.map(item => {
               const isActive = screen === item.id;
               const isCenter = item.isCenter;
@@ -257,11 +213,8 @@ function App() {
                 <button
                   key={item.id}
                   onClick={() => {
-                    if (item.id === 'active') {
-                      handleQuickStart();
-                    } else {
-                      setScreen(item.id as Screen);
-                    }
+                    if (item.id === 'active') handleQuickStart();
+                    else setScreen(item.id as Screen);
                   }}
                   style={{
                     flex: isCenter ? 1.5 : 1,
@@ -269,10 +222,7 @@ function App() {
                     border: 'none',
                     padding: isCenter ? '10px 0' : '6px 0',
                     cursor: 'pointer',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    justifyContent: 'center',
+                    display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
                     gap: '2px',
                     fontSize: 'clamp(0.6em, 2vw, 0.8em)',
                     fontWeight: isActive || isCenter ? 700 : 500,
