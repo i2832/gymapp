@@ -223,21 +223,28 @@ export default function ActiveWorkout({ workoutId, sessionId, onFinish }: Active
     if (currentExerciseIndex < exerciseStates.length - 1) setCurrentExerciseIndex(currentExerciseIndex + 1);
   };
 
+  // 🔥 ИСПРАВЛЕННАЯ ФУНКЦИЯ saveSession
   const saveSession = async () => {
     if (!workout) return;
 
     const completedExercises: CompletedExercise[] = exerciseStates
       .filter(ex => ex.sets.some(s => s.completed))
-      .map(ex => ({
-        exerciseId: ex.exerciseId,
-        wasReplaced: false, // 🔥 ПЕРЕНЕСЕНО СЮДА (на уровень упражнения)
-        sets: ex.sets
-          .filter(s => s.completed)
-          .map(s => ({
-            weight: parseFloat(s.weight) || 0,
-            reps: parseInt(s.reps) || 0
-          }))
-      }));
+      .map(ex => {
+        const wEx = (workout.exercises as any[]).find((e: any) => e.exerciseId === ex.exerciseId);
+        return {
+          exerciseId: ex.exerciseId,
+          wasReplaced: false,
+          sets: ex.sets
+            .filter(s => s.completed)
+            .map((s, idx) => ({
+              weight: parseFloat(s.weight) || 0,
+              reps: parseInt(s.reps) || 0,
+              setNumber: idx + 1,
+              restTime: wEx?.restTime || 90,
+              timestamp: new Date().toISOString()
+            }))
+        };
+      });
 
     const totalVolume = completedExercises.reduce(
       (acc, ex) => acc + ex.sets.reduce((s, set) => s + set.weight * set.reps, 0),
