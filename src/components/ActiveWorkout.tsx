@@ -1,7 +1,7 @@
 // src/components/ActiveWorkout.tsx
 import { useEffect, useRef, useState } from 'react';
 import { db, workoutTemplateService, exerciseService, sessionService } from '../db';
-import type { WorkoutTemplate, TrainingSession, CompletedExercise } from '../types';
+import type { WorkoutTemplate, CompletedExercise } from '../types';
 import { getExerciseImage } from '../utils/exerciseImages';
 
 interface ActiveWorkoutProps {
@@ -225,16 +225,22 @@ export default function ActiveWorkout({ workoutId, sessionId, onFinish }: Active
 
   const saveSession = async () => {
     if (!workout) return;
+
     const completedExercises: CompletedExercise[] = exerciseStates
       .filter(ex => ex.sets.some(s => s.completed))
       .map(ex => ({
         exerciseId: ex.exerciseId,
-        sets: ex.sets.filter(s => s.completed).map(s => ({
-          weight: parseFloat(s.weight) || 0,
-          reps: parseInt(s.reps) || 0,
-          wasReplaced: false // <-- ИСПРАВЛЕНО: добавлена запятая и свойство
-        }))
+        wasReplaced: false, // 🔥 ПЕРЕНЕСЕНО СЮДА (на уровень упражнения)
+        sets: ex.sets
+          .filter(s => s.completed)
+          .map(s => ({
+            weight: parseFloat(s.weight) || 0,
+            reps: parseInt(s.reps) || 0
+            // wasReplaced отсюда убрано
+          }))
       }));
+
+    // ... остальной код saveSession без изменений ...
 
     const totalVolume = completedExercises.reduce((acc, ex) => acc + ex.sets.reduce((s, set) => s + set.weight * set.reps, 0), 0);
     const sessionData: any = {

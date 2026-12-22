@@ -74,12 +74,6 @@ export default function DataManager() {
     URL.revokeObjectURL(url);
   };
 
-  const _handleExportLast = () => { // <-- ИСПРАВЛЕНО: добавлено подчеркивание
-    if (sessions.length === 0) return;
-    downloadCSV(generateCSV([sessions[0]]), `тренировка_${sessions[0].date || new Date().toISOString().split('T')[0]}.csv`);
-    setIsOpen(false);
-  };
-
   const handleExportSelected = () => {
     if (selectedIds.size === 0) return;
     downloadCSV(generateCSV(sessions.filter(s => selectedIds.has(s.id!))), `тренировки_экспорт_${new Date().toISOString().split('T')[0]}.csv`);
@@ -128,12 +122,19 @@ export default function DataManager() {
           programsCreated++;
         }
         for (const [workName, exercises] of workouts) {
-          let work = (await workoutTemplateService.getAll()).find(w => w.name === workName && w.programId === prog?.id);
+          let work = (await workoutTemplateService.getAll()).find(w => w.name === workName && w.programId === prog.id);
           if (!work) {
-            const newWorkId = await workoutTemplateService.add({ name: workName, programId: prog?.id, exercises: [], order: 999, createdAt: new Date().toISOString() } as any);
-            work = { id: newWorkId, name: workName, programId: prog?.id, exercises: [], order: 999, createdAt: '' } as any;
+            const newWorkId = await workoutTemplateService.add({
+              name: workName,
+              programId: prog.id,
+              exercises: [],
+              order: 999,
+              createdAt: new Date().toISOString()
+            } as any);
+            work = { id: newWorkId, name: workName, programId: prog.id, exercises: [], order: 999, createdAt: '' } as any;
             workoutsCreated++;
           }
+          const currentWork = work!; 
           const workExercises: any[] = [];
           for (let i = 0; i < exercises.length; i++) {
             const { exName, sets, rest } = exercises[i];
@@ -144,11 +145,12 @@ export default function DataManager() {
               allExercises.push(ex);
               exercisesCreated++;
             }
-            if (ex) { // <-- ИСПРАВЛЕНО: проверка на undefined
+            if (ex) { 
               workExercises.push({ exerciseId: ex.id, plannedSets: sets, restTime: rest, order: i });
             }
           }
-          await workoutTemplateService.update(work.id!, { exercises: workExercises } as any);
+          // 🔥 ИСПРАВЛЕНО: убрана лишняя скобка и добавлено as any к объекту обновления
+          await workoutTemplateService.update(currentWork.id!, { exercises: workExercises } as any);
         }
       }
       setImportStatus(`✅ Успешно! Добавлено: ${programsCreated} компл., ${workoutsCreated} тренир., ${exercisesCreated} упр.`);
