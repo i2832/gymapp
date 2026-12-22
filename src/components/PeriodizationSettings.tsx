@@ -1,7 +1,7 @@
 // src/components/PeriodizationSettings.tsx
 import { useEffect, useState } from 'react';
 import { periodizationService } from '../db';
-import type { PeriodizationSettings, PeriodizationMode, BlockType, WeekType } from '../types';
+import type { PeriodizationMode, BlockType, WeekType } from '../types';
 
 interface PeriodizationSettingsProps {
   onClose: () => void;

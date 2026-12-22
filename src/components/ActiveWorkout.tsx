@@ -44,7 +44,6 @@ const playBeep = () => {
 
 export default function ActiveWorkout({ workoutId, sessionId, onFinish }: ActiveWorkoutProps) {
   const [workout, setWorkout] = useState<WorkoutTemplate | null>(null);
-  const [exercises, setExercises] = useState<Exercise[]>([]);
   const [exerciseStates, setExerciseStates] = useState<ExerciseState[]>([]);
   const [currentExerciseIndex, setCurrentExerciseIndex] = useState(0);
   const [notes, setNotes] = useState('');
@@ -85,8 +84,7 @@ export default function ActiveWorkout({ workoutId, sessionId, onFinish }: Active
     setWorkout(w);
 
     const allExercises = await exerciseService.getAll();
-    setExercises(allExercises);
-
+ 
     // Если передан sessionId, загружаем данные из существующей сессии
     if (sessionId) {
       // ИСПРАВЛЕНО: используем db.trainingSessions
@@ -321,7 +319,8 @@ export default function ActiveWorkout({ workoutId, sessionId, onFinish }: Active
           .filter(s => s.completed)
           .map(s => ({
             weight: parseFloat(s.weight) || 0,
-            reps: parseInt(s.reps) || 0
+            reps: parseInt(s.reps) || 0,
+            wasReplaced: false
           }))
       }));
 
@@ -975,49 +974,165 @@ export default function ActiveWorkout({ workoutId, sessionId, onFinish }: Active
         />
       </div>
 
-      {/* Таймер отдыха */}
-      {timer !== null && (
-        <div style={{
-          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0, 0, 0, 0.95)',
-          zIndex: 400, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center'
-        }}>
+       {/* Таймер отдыха */}
+       {timer !== null && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            background: 'rgba(0, 0, 0, 0.95)',
+            zIndex: 400,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 'var(--spacing-lg)'
+          }}
+        >
           <p style={{
-            fontFamily: 'var(--font-primary)', fontSize: '1em', color: 'var(--text-secondary)',
-            marginBottom: 'var(--spacing-lg)', textTransform: 'uppercase', letterSpacing: '0.1em'
+            fontFamily: 'var(--font-primary)',
+            fontSize: '1em',
+            color: 'var(--text-secondary)',
+            marginBottom: 'var(--spacing-lg)',
+            textTransform: 'uppercase',
+            letterSpacing: '0.1em'
           }}>
             Отдых
           </p>
+
           <div style={{
-            fontFamily: 'var(--font-mono)', fontSize: '5em', fontWeight: 700,
-            color: 'var(--accent-orange)', marginBottom: 'var(--spacing-xl)'
+            fontFamily: 'var(--font-mono)',
+            fontSize: '5em',
+            fontWeight: 700,
+            color: 'var(--accent-orange)',
+            marginBottom: 'var(--spacing-xl)'
           }}>
             {formatTime(timerSeconds)}
           </div>
-          <div style={{ display: 'flex', gap: 'var(--spacing-lg)', marginBottom: 'var(--spacing-xl)' }}>
-            <button onClick={() => setTimerSeconds(prev => Math.max(0, prev - 15))} style={{
-              padding: 'var(--spacing-md) var(--spacing-lg)', background: 'var(--bg-elevated)',
-              border: '1px solid var(--border-muted)', borderRadius: 'var(--radius-md)',
-              color: 'var(--text-primary)', cursor: 'pointer', fontFamily: 'var(--font-mono)', fontSize: '1.1em'
-            }}>
+
+          <div style={{
+            display: 'flex',
+            gap: 'var(--spacing-lg)',
+            marginBottom: 'var(--spacing-xl)'
+          }}>
+            <button
+              onClick={() => setTimerSeconds(prev => Math.max(0, prev - 15))}
+              style={{
+                padding: 'var(--spacing-md) var(--spacing-lg)',
+                background: 'var(--bg-elevated)',
+                border: '1px solid var(--border-muted)',
+                borderRadius: 'var(--radius-md)',
+                color: 'var(--text-primary)',
+                cursor: 'pointer',
+                fontFamily: 'var(--font-mono)',
+                fontSize: '1.1em'
+              }}
+            >
               -15с
             </button>
-            <button onClick={() => { if (timerRef.current) clearInterval(timerRef.current); setTimer(null); }} style={{
-              padding: 'var(--spacing-md) var(--spacing-lg)', background: 'var(--accent-lime)',
-              border: 'none', borderRadius: 'var(--radius-md)', color: '#000', cursor: 'pointer',
-              fontFamily: 'var(--font-primary)', fontWeight: 700, fontSize: '1em'
-            }}>
+            <button
+              onClick={() => {
+                if (timerRef.current) clearInterval(timerRef.current);
+                setTimer(null);
+              }}
+              style={{
+                padding: 'var(--spacing-md) var(--spacing-lg)',
+                background: 'var(--accent-lime)',
+                border: 'none',
+                borderRadius: 'var(--radius-md)',
+                color: '#000',
+                cursor: 'pointer',
+                fontFamily: 'var(--font-primary)',
+                fontWeight: 700,
+                fontSize: '1em'
+              }}
+            >
               Пропустить
             </button>
-            <button onClick={() => setTimerSeconds(prev => prev + 15)} style={{
-              padding: 'var(--spacing-md) var(--spacing-lg)', background: 'var(--bg-elevated)',
-              border: '1px solid var(--border-muted)', borderRadius: 'var(--radius-md)',
-              color: 'var(--text-primary)', cursor: 'pointer', fontFamily: 'var(--font-mono)', fontSize: '1.1em'
-            }}>
+            <button
+              onClick={() => setTimerSeconds(prev => prev + 15)}
+              style={{
+                padding: 'var(--spacing-md) var(--spacing-lg)',
+                background: 'var(--bg-elevated)',
+                border: '1px solid var(--border-muted)',
+                borderRadius: 'var(--radius-md)',
+                color: 'var(--text-primary)',
+                cursor: 'pointer',
+                fontFamily: 'var(--font-mono)',
+                fontSize: '1.1em'
+              }}
+            >
               +15с
             </button>
           </div>
+
+          {/* 🔥 НОВАЯ КНОПКА: Изменить время отдыха для всей тренировки */}
+          <button
+            onClick={async () => {
+              if (!workout) return;
+              const currentRest = workout.exercises[currentExerciseIndex]?.restTime || 90;
+              
+              const newRestStr = window.prompt(
+                `Текущее время отдыха: ${currentRest} сек.\n\nВведите новое время отдыха (в секундах) для ВСЕХ упражнений в этой тренировке:`,
+                String(currentRest)
+              );
+              
+              if (newRestStr !== null) {
+                const newRest = parseInt(newRestStr, 10);
+                if (!isNaN(newRest) && newRest > 0) {
+                  // 1. Обновляем локальный стейт
+                  const updatedWorkout = {
+                    ...workout,
+                    exercises: workout.exercises.map(ex => ({ ...ex, restTime: newRest }))
+                  };
+                  setWorkout(updatedWorkout);
+
+                  // 2. Сохраняем изменения в базу данных (в шаблон тренировки)
+                  await workoutTemplateService.update(workout.id!, {
+                    exercises: updatedWorkout.exercises
+                  });
+
+                  // 3. Перезапускаем текущий таймер с новым временем
+                  startTimer(newRest);
+                  
+                  alert(`✅ Время отдыха изменено на ${newRest} сек. для всей тренировки!`);
+                } else {
+                  alert('❌ Пожалуйста, введите корректное число секунд.');
+                }
+              }
+            }}
+            style={{
+              marginTop: 'var(--spacing-md)',
+              background: 'transparent',
+              border: '1px dashed var(--border-muted)',
+              borderRadius: 'var(--radius-md)',
+              color: 'var(--text-secondary)',
+              padding: 'var(--spacing-sm) var(--spacing-md)',
+              cursor: 'pointer',
+              fontFamily: 'var(--font-primary)',
+              fontSize: '0.85em',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              transition: 'all 0.2s'
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.borderColor = 'var(--accent-lime)';
+              e.currentTarget.style.color = 'var(--accent-lime)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.borderColor = 'var(--border-muted)';
+              e.currentTarget.style.color = 'var(--text-secondary)';
+            }}
+          >
+            ⚙️ Изменить время отдыха для всех упражнений
+          </button>
         </div>
       )}
+
       {/* Модалка нового рекорда */}
       {showRecordModal && (
         <div

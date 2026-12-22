@@ -34,7 +34,9 @@ export default function DataManager() {
 
     const allSessions = await db.trainingSessions.toArray();
     const allExercises = await exerciseService.getAll();
-    const exerciseMap = new Map(allExercises.map(e => [e.id, e.name]));
+    const exerciseMap = new Map<number, string>(
+      allExercises.filter(e => e.id !== undefined).map(e => [e.id!, e.name])
+    );
 
     const enriched: SessionWithName[] = await Promise.all(
       allSessions.map(async (s) => {
@@ -108,7 +110,7 @@ export default function DataManager() {
     URL.revokeObjectURL(url);
   };
 
-  const handleExportLast = () => {
+  const _handleExportLast = () => {
     if (sessions.length === 0) return;
     const csv = generateCSV([sessions[0]]);
     downloadCSV(csv, `тренировка_${sessions[0].date || new Date().toISOString().split('T')[0]}.csv`);
@@ -221,7 +223,7 @@ export default function DataManager() {
                 name: exName,
                 targetMuscle: 'other',
                 muscleGroup: 'other',
-                equipment: 'other',
+                equipment: 'other' as any,
                 biomechanics: 'compound',
                 movementPattern: 'push',
                 isCustom: true,
@@ -230,6 +232,7 @@ export default function DataManager() {
               ex = { id: newExId, name: exName, targetMuscle: 'other', muscleGroup: 'other', equipment: 'other', biomechanics: 'compound', movementPattern: 'push', isCustom: true, createdAt: '' };
               allExercises.push(ex); // Чтобы не искать в БД снова
               exercisesCreated++;
+              if (!ex) return;
             }
 
             workExercises.push({

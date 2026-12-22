@@ -21,7 +21,7 @@ export default function ExerciseCard({
   onDragHandle
 }: ExerciseCardProps) {
   const exName = exercise?.name || 'Неизвестное упражнение';
-  const sets = workoutExercise.plannedSets || 3;
+  const sets = (workoutExercise as any).plannedSets || workoutExercise.sets || 3
   const rest = workoutExercise.restTime || 90;
 
   return (

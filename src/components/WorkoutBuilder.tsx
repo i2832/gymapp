@@ -333,6 +333,7 @@ export default function WorkoutBuilder({
                       onToggle={() => setExpandedId(isExpanded ? null : `ex-${idx}`)}
                       onUpdate={(updated) => updateExercise(idx, updated)}
                       onDelete={() => deleteExercise(idx)}
+                      onDragHandle={() => {}} // <-- ДОБАВИТЬ ЭТУ СТРОКУ
                     />
                   </SortableExerciseCard>
                 );

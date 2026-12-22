@@ -5,14 +5,12 @@ import { db, exerciseService, workoutTemplateService, programService } from './d
 import { initialExercises } from './data/seed';
 import { getActiveAndNext } from './utils/activeWorkout';
 import type { WorkoutTemplate, Program } from './types'; // <-- Добавлен импорт Program
-import ExportWorkouts from './components/ExportWorkouts';
 import DataManager from './components/ExportWorkouts'; // Можно переименовать файл в DataManager.tsx, но пока оставим так
 
 import ProgramSwitcher from './components/ProgramSwitcher';
 import ProgramList from './components/ProgramList';
 import WorkoutBuilder from './components/WorkoutBuilder';
 import ActiveWorkout from './components/ActiveWorkout';
-import CSVManager from './components/CSVManager';
 import UserProfileComponent from './components/UserProfile';
 import Statistics from './components/Statistics';
 import HelloHeader from './components/HelloHeader';
@@ -150,13 +148,20 @@ function App() {
 
   // ... внутри компонента App:
   
-    const navItems = [
-      { id: 'programs', label: 'Программы', icon: <IconPrograms size="3vw" /> },
-      { id: 'statistics', label: 'Статистика', icon: <IconStatistics size="3vw" /> },
-      { id: 'active', label: 'Тренировка', icon: <IconTraining size="5vw" />, isCenter: true },
-      { id: 'csv', label: 'Тренер', icon: <IconTrainer size="3vw" /> },
-      { id: 'profile', label: 'Профиль', icon: <IconProfile size="3vw" /> }
-    ] as const;
+  type NavItem = {
+    id: Screen;
+    label: string;
+    icon: React.ReactNode;
+    isCenter?: boolean;
+  };
+  
+  const navItems: NavItem[] = [
+    { id: 'programs', label: 'Программы', icon: <IconPrograms size="7vw" /> },
+    { id: 'statistics', label: 'Статистика', icon: <IconStatistics size="7vw" /> },
+    { id: 'active', label: 'Тренировка', icon: <IconTraining size="10.5vw" />, isCenter: true },
+    { id: 'csv', label: 'Тренер', icon: <IconTrainer size="7vw" /> },
+    { id: 'profile', label: 'Профиль', icon: <IconProfile size="7vw" /> }
+  ];
 
   const hideNav = screen === 'active' || screen === 'builder';
 

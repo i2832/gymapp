@@ -3,7 +3,7 @@ import Dexie from 'dexie';
 import type { 
   Exercise, Program, TrainingSession, WorkoutTemplate,
   UserProfile, WeightEntry, BodyMeasurement,
-  OneRMRecord, PeriodizationSettings, PeriodizationMode, BlockType, WeekType
+  OneRMRecord, PeriodizationSettings, BlockType, WeekType
 } from '../types';
 
 class FitnessDatabase extends Dexie {
